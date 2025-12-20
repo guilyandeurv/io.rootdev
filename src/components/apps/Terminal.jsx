@@ -23,7 +23,7 @@ const Terminal = ({ scanTarget, hardware, onHackResult, addHeat }) => {
     const sounds = useMemo(() => ({
         keySuccess: new Audio("https://www.soundjay.com/communication/sounds/typewriter-key-1.mp3"),
         keyError: new Audio("https://cdn.freesound.org/previews/662/662780_7395592-lq.mp3"), 
-        hackSuccess: new Audio("https://www.soundjay.com/buttons/sounds/button-09.mp3"),
+        hackSuccess: new Audio("https://cdn.freesound.org/previews/242/242501_4414128-lq.mp3"),
         hackFailure: new Audio("https://www.soundjay.com/buttons/sounds/beep-03.mp3"),
         scanInit: new Audio("https://cdn.freesound.org/previews/706/706445_10485202-lq.mp3"),
         systemPurged: new Audio("https://cdn.freesound.org/previews/72/72865_7037-lq.mp3"),

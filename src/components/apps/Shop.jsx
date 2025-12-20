@@ -1,12 +1,40 @@
 // src/components/apps/Shop.jsx
 import React, { useState } from 'react';
-import { Check, ThermometerSnowflake } from 'lucide-react';
+import { Check, ThermometerSnowflake, Cpu, Zap, Wifi, Disc, Layers } from 'lucide-react';
 import { HARDWARE_CATALOG, SOFTWARE_CATALOG } from '../../data/gameConfig';
+
+// Configuration des descriptions par catégorie
+const CATEGORY_DETAILS = {
+    cpu: { 
+        label: "PROCESSEUR (CPU)", 
+        desc: "Permet de pirater des cibles de sécurité plus élevée.",
+        icon: Cpu 
+    },
+    ram: { 
+        label: "MÉMOIRE VIVE (RAM)", 
+        desc: "Augmente le temps disponible pour réussir le hack.",
+        icon: Layers 
+    },
+    cooling: { 
+        label: "REFROIDISSEMENT", 
+        desc: "Accélère la baisse de température après un hack.",
+        icon: ThermometerSnowflake 
+    },
+    network: { 
+        label: "CARTE RÉSEAU", 
+        desc: "Accélère le scan et ralentit le mini-jeu de ports.",
+        icon: Wifi 
+    },
+    gpu: { 
+        label: "CARTE GRAPHIQUE (GPU)", 
+        desc: "Génère des fonds passivement (Crypto Mining).",
+        icon: Zap 
+    }
+};
 
 const Shop = ({ session, onBuy, onBuySoftware }) => {
     const [tab, setTab] = useState('hardware');
 
-    // Fonction interne pour gérer les sons et la validation
     const triggerBuyHardware = (cat, item) => {
         if (session.money >= item.cost) {
             new Audio("https://www.soundjay.com/misc/sounds/coins-purchase-01.mp3").play().catch(() => {});
@@ -60,61 +88,71 @@ const Shop = ({ session, onBuy, onBuySoftware }) => {
             {/* Content Area */}
             <div className="flex-1 overflow-auto p-8 custom-scrollbar">
                 {tab === 'hardware' ? (
-                    <div className="grid grid-cols-2 gap-8">
-                        {Object.entries(HARDWARE_CATALOG).map(([cat, items]) => (
-                            <div key={cat} className="space-y-4">
-                                <div className="flex items-center gap-2 border-l-2 border-indigo-500 pl-3">
-                                    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{cat}</h3>
-                                </div>
-                                <div className="space-y-2">
-                                    {items.map(item => {
-                                        const current = session.hardware[cat];
-                                        const isOwned = current >= item.level;
-                                        const isLocked = session.level < item.reqLvl;
-                                        const isNext = current + 1 === item.level;
+                    <div className="grid grid-cols-2 gap-x-8 gap-y-12">
+                        {Object.entries(HARDWARE_CATALOG).map(([cat, items]) => {
+                            const details = CATEGORY_DETAILS[cat] || { label: cat, desc: '', icon: Disc };
+                            const CatIcon = details.icon;
 
-                                        return (
-                                            <div 
-                                                key={item.name} 
-                                                className={`p-4 rounded-xl border transition-all duration-300 ${
-                                                    isOwned ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-white/[0.03] border-white/5 hover:border-white/10'
-                                                }`}
-                                            >
-                                                <div className="flex justify-between items-center">
-                                                    <div className="flex-1 pr-4">
-                                                        <div className="flex items-center gap-2">
-                                                            <div className={`font-bold text-sm ${isOwned ? 'text-indigo-300' : 'text-slate-200'}`}>
-                                                                {item.name}
+                            return (
+                                <div key={cat} className="space-y-4">
+                                    {/* Titre et Description de la Catégorie */}
+                                    <div className="flex items-start gap-3 border-l-4 border-indigo-500 pl-4 py-1">
+                                        <div className="mt-1 text-indigo-500"><CatIcon size={20} /></div>
+                                        <div>
+                                            <h3 className="text-xs font-black text-white uppercase tracking-[0.2em]">{details.label}</h3>
+                                            <p className="text-[10px] text-indigo-400 font-medium">{details.desc}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        {items.map(item => {
+                                            const current = session.hardware[cat];
+                                            const isOwned = current >= item.level;
+                                            const isLocked = session.level < item.reqLvl;
+                                            const isNext = current + 1 === item.level;
+
+                                            return (
+                                                <div 
+                                                    key={item.name} 
+                                                    className={`p-4 rounded-xl border transition-all duration-300 ${
+                                                        isOwned ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-white/[0.03] border-white/5 hover:border-white/10'
+                                                    }`}
+                                                >
+                                                    <div className="flex justify-between items-center">
+                                                        <div className="flex-1 pr-4">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className={`font-bold text-sm ${isOwned ? 'text-indigo-300' : 'text-slate-200'}`}>
+                                                                    {item.name}
+                                                                </div>
                                                             </div>
-                                                            {cat === 'cooling' && <ThermometerSnowflake size={12} className="text-blue-400 opacity-50" />}
+                                                            <div className="text-[10px] text-slate-500 mt-1 leading-relaxed italic">{item.desc}</div>
                                                         </div>
-                                                        <div className="text-[10px] text-slate-500 mt-1 leading-relaxed italic">{item.desc}</div>
-                                                    </div>
 
-                                                    {isOwned ? (
-                                                        <div className="bg-indigo-500/20 p-1.5 rounded-lg">
-                                                            <Check size={16} className="text-indigo-400"/>
-                                                        </div>
-                                                    ) : (
-                                                        <button 
-                                                            onClick={() => triggerBuyHardware(cat, item)} 
-                                                            disabled={!isNext || session.money < item.cost || isLocked} 
-                                                            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${
-                                                                !isNext || session.money < item.cost || isLocked 
-                                                                ? 'bg-white/5 text-slate-600 cursor-not-allowed' 
-                                                                : 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/20 active:scale-95'
-                                                            }`}
-                                                        >
-                                                            {isLocked ? `REQ. LVL ${item.reqLvl}` : `$${item.cost.toLocaleString()}`}
-                                                        </button>
-                                                    )}
+                                                        {isOwned ? (
+                                                            <div className="bg-indigo-500/20 p-1.5 rounded-lg">
+                                                                <Check size={16} className="text-indigo-400"/>
+                                                            </div>
+                                                        ) : (
+                                                            <button 
+                                                                onClick={() => triggerBuyHardware(cat, item)} 
+                                                                disabled={!isNext || session.money < item.cost || isLocked} 
+                                                                className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${
+                                                                    !isNext || session.money < item.cost || isLocked 
+                                                                    ? 'bg-white/5 text-slate-600 cursor-not-allowed' 
+                                                                    : 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/20 active:scale-95'
+                                                                }`}
+                                                            >
+                                                                {isLocked ? `REQ. LVL ${item.reqLvl}` : `$${item.cost.toLocaleString()}`}
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )
-                                    })}
+                                            )
+                                        })}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 gap-6">

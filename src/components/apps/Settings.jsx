@@ -37,7 +37,7 @@ const Settings = () => {
                         rel="noopener noreferrer"
                         className="px-4 py-2 bg-white text-black text-sm font-bold rounded-lg hover:bg-slate-200 transition-colors"
                     >
-                        Open GitHub
+                        Ouvrir GitHub
                     </a>
                 </div>
 

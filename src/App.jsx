@@ -7,6 +7,7 @@ import { DIFFICULTY_CONFIG, generateNetworkMap, HARDWARE_CATALOG, XP_TABLE } fro
 import LoginScreen from './components/os/LoginScreen';
 import WindowFrame from './components/ui/WindowFrame';
 import TaskBar from './components/os/TaskBar';
+import GameOver from './components/os/GameOver'; // IMPORT DU GAME OVER
 
 import DarkWeb from './components/apps/DarkWeb';
 import Shop from './components/apps/Shop';
@@ -21,18 +22,21 @@ export default function CyberOS() {
     const [activeWin, setActiveWin] = useState(null);
     const [scanTarget, setScanTarget] = useState(null);
     const [trace, setTrace] = useState(0);
-    const [temp, setTemp] = useState(0);
+    const [temp, setTemp] = useState(20); // Température ambiante par défaut
+    
+    // NOUVEL ÉTAT POUR LE GAME OVER
+    const [isGameOver, setIsGameOver] = useState(false);
 
+    // --- GESTION THERMIQUE ---
     useEffect(() => {
         const coolingLvl = session?.hardware.cooling || 1;
         const coolingPower = HARDWARE_CATALOG.cooling.find(c => c.level === coolingLvl)?.cap || 1;
 
         const timer = setInterval(() => {
             setTemp(prev => {
-                // Refroidissement passif : plus le cooling est haut, plus ça descend vite
-                const nextTemp = Math.max(0, prev - (0.5 * coolingPower));
+                const nextTemp = Math.max(20, prev - (0.5 * coolingPower));
                 
-                // Si la température atteint 100, on inflige une pénalité de Trace
+                // Pénalité de trace si surchauffe extrême
                 if (nextTemp >= 100) {
                     setTrace(t => Math.min(100, t + 0.2));
                 }
@@ -43,51 +47,78 @@ export default function CyberOS() {
         return () => clearInterval(timer);
     }, [session?.hardware.cooling]);
 
-    // Fonction pour faire chauffer le CPU (sera appelée par le Terminal)
     const addHeat = (amount) => {
         const cpuLvl = session?.hardware.cpu || 1;
         const heatMult = HARDWARE_CATALOG.cpu.find(c => c.level === cpuLvl)?.heat || 1;
         setTemp(prev => Math.min(110, prev + (amount * heatMult)));
     };
 
-    // GAME OVER
+    // --- DÉTECTION DU GAME OVER ---
     useEffect(() => {
-        if (trace >= 100) {
-            alert("⚠️ SYSTEM FAILURE ⚠️\n\nFBI RAID DETECTED.\nAssets Seized.");
-            setSession(prev => ({ ...prev, money: 0, xp: Math.floor(prev.xp * 0.8) }));
-            setTrace(0);
+        if (trace >= 100 && !isGameOver) {
+            setIsGameOver(true);
+            setWindows([]); // Ferme toutes les fenêtres pour l'effet dramatique
         }
-    }, [trace]);
+    }, [trace, isGameOver]);
 
-    // PASSIVE INCOME
+    // --- REVENUS PASSIFS (MINING) ---
     useEffect(() => {
-        if (!session) return;
+        if (!session || isGameOver) return; // Arrêt si game over
         const gpuLvl = session.hardware.gpu || 0;
         const income = HARDWARE_CATALOG.gpu.find(g => g.level === gpuLvl)?.income || 0;
+        
         if (income > 0) {
-            const timer = setInterval(() => setSession(prev => ({ ...prev, money: prev.money + income })), 1000);
+            const timer = setInterval(() => {
+                setSession(prev => ({
+                    ...prev,
+                    money: prev.money + income,
+                    lifetimeEarnings: (prev.lifetimeEarnings || prev.money) + income
+                }));
+            }, 1000);
             return () => clearInterval(timer);
         }
-    }, [session?.hardware.gpu]);
+    }, [session?.hardware.gpu, isGameOver]);
 
-    // LOAD / SAVE
+    // --- PERSISTANCE DES DONNÉES ---
     useEffect(() => {
         const save = localStorage.getItem('cyberos_v6');
         if (save) setSession(JSON.parse(save));
     }, []);
-    useEffect(() => { if (session) localStorage.setItem('cyberos_v6', JSON.stringify(session)); }, [session]);
+    
+    useEffect(() => { 
+        if (session && !isGameOver) {
+            localStorage.setItem('cyberos_v6', JSON.stringify(session)); 
+        }
+    }, [session, isGameOver]);
 
+    // --- INITIALISATION DU JEU ---
     const initGame = (username) => {
         setSession({ 
             username, 
-            money: 0, 
+            money: 1000, 
             xp: 0, 
             level: 1, 
             hardware: { cpu: 1, ram: 1, cooling: 1, network: 1, gpu: 0 }, 
-            missions: generateNetworkMap(1) // <--- CHANGEMENT ICI
+            missions: generateNetworkMap(1),
+            // STATS POUR LE GAME OVER
+            totalHacks: 0,
+            lifetimeEarnings: 1000,
+            startTime: Date.now()
         });
         setWindows([{ id: 'darkweb', title: 'Dark Web', icon: Globe, isOpen: true }]);
         setActiveWin('darkweb');
+        setTrace(0);
+        setTemp(20);
+        setIsGameOver(false);
+    };
+
+    // --- FONCTION DE RESET COMPLET (APPELÉE PAR GAMEOVER) ---
+    const handleFullReset = () => {
+        localStorage.removeItem('cyberos_v6');
+        setIsGameOver(false);
+        setTrace(0);
+        setTemp(20);
+        setSession(null); // Retour au login
     };
 
     const toggleWindow = (id, title, icon) => {
@@ -99,41 +130,33 @@ export default function CyberOS() {
     };
 
     const handleHackResult = (success, cheatData = null) => {
-        // --- LOGIQUE DE RESET TOTAL ---
         if (cheatData?.isReset) {
-            setSession(prev => ({
-                ...prev,
-                money: 0,
-                xp: 0,
-                level: 1,
-                hardware: { cpu: 1, ram: 1, cooling: 1, network: 1, gpu: 0 },
-                missions: generateNetworkMap(1)
-            }));
-            setTrace(0);
+            handleFullReset();
             return;
         }
 
-        // --- LOGIQUE CHEAT CODES ---
         if (cheatData) {
             setSession(prev => {
                 const addedXp = cheatData.cheatXp || 0;
+                const addedMoney = cheatData.cheatMoney || 0;
+                
+                // Recalcul du niveau (copié collé pour cheat)
                 const newXpTotal = prev.xp + addedXp;
                 let newLvl = prev.level;
-                while (newLvl < XP_TABLE.length && newXpTotal >= XP_TABLE[newLvl]) {
-                    newLvl++;
-                }
+                while (newLvl < XP_TABLE.length && newXpTotal >= XP_TABLE[newLvl]) { newLvl++; }
+
                 return {
                     ...prev,
-                    money: prev.money + (cheatData.cheatMoney || 0),
+                    money: prev.money + addedMoney,
                     xp: newXpTotal,
-                    level: newLvl
+                    level: newLvl,
+                    lifetimeEarnings: (prev.lifetimeEarnings || prev.money) + addedMoney
                 };
             });
             if (cheatData.cheatTrace) setTrace(prev => Math.max(0, Math.min(100, prev + cheatData.cheatTrace)));
             return;
         }
 
-        // --- LOGIQUE DE MISSION NORMALE (NODE MAP) ---
         const mission = scanTarget;
         setScanTarget(null);
 
@@ -141,24 +164,13 @@ export default function CyberOS() {
             const config = DIFFICULTY_CONFIG[mission.difficulty];
             
             setSession(prev => {
-                // Calcul de l'XP à l'intérieur du setter pour éviter le ReferenceError
                 const currentXp = prev.xp + config.xp;
                 let currentLvl = prev.level;
+                while (currentLvl < XP_TABLE.length && currentXp >= XP_TABLE[currentLvl]) { currentLvl++; }
 
-                while (currentLvl < XP_TABLE.length && currentXp >= XP_TABLE[currentLvl]) {
-                    currentLvl++;
-                }
-
-                // Mise à jour de la carte des nœuds
                 const updatedMissions = prev.missions.map(m => {
-                    // 1. On marque le nœud réussi
                     if (m.id === mission.id) return { ...m, status: 'hacked' };
-                    
-                    // 2. On débloque les nœuds adjacents (couche suivante)
-                    // Si le nœud est au niveau juste au-dessus, on le déverrouille
-                    if (m.layer === mission.layer + 1 && m.status === 'locked') {
-                        return { ...m, status: 'available' };
-                    }
+                    if (m.layer === mission.layer + 1 && m.status === 'locked') return { ...m, status: 'available' };
                     return m;
                 });
 
@@ -167,14 +179,15 @@ export default function CyberOS() {
                     money: prev.money + mission.budget,
                     xp: currentXp,
                     level: currentLvl,
-                    missions: updatedMissions
+                    missions: updatedMissions,
+                    // STATS MISES À JOUR
+                    totalHacks: (prev.totalHacks || 0) + 1,
+                    lifetimeEarnings: (prev.lifetimeEarnings || prev.money) + mission.budget
                 };
             });
-
             setTrace(prev => Math.min(100, prev + 5));
         } else if (!success && mission) {
             setTrace(prev => Math.min(100, prev + 15));
-            // Optionnel : on pourrait verrouiller le nœud ou le laisser disponible
         }
     };
 
@@ -185,23 +198,62 @@ export default function CyberOS() {
     const handleBuy = (cat, item) => setSession(prev => ({ ...prev, money: prev.money - item.cost, hardware: { ...prev.hardware, [cat]: item.level } }));
     
     const handleBuySoftware = (item) => {
-        setSession(prev => ({ ...prev, money: prev.money - item.cost }));
-        if (item.effect === 'trace_down_30') setTrace(prev => Math.max(0, prev - 30));
-        if (item.effect === 'trace_down_60') setTrace(prev => Math.max(0, prev - 60));
-        alert(`${item.name} used.`);
+        if (session.money < item.cost) {
+            alert("Fonds insuffisants.");
+            return;
+        }
+
+        setSession(prev => {
+            let newXp = prev.xp;
+            let newLvl = prev.level;
+
+            // Gestion XP Boost
+            if (item.effect.startsWith('xp_boost')) {
+                const amount = parseInt(item.effect.split('_')[2]);
+                newXp += amount;
+                while (newLvl < XP_TABLE.length && newXp >= XP_TABLE[newLvl]) { newLvl++; }
+            }
+
+            return { 
+                ...prev, 
+                money: prev.money - item.cost,
+                xp: newXp,
+                level: newLvl
+            };
+        });
+
+        // Gestion Trace Reduction
+        if (item.effect.startsWith('trace_down')) {
+            const amount = parseInt(item.effect.split('_')[2]);
+            setTrace(prev => Math.max(0, prev - amount));
+        }
+
+        // Gestion Cooling 
+        if (item.effect.startsWith('cool_down')) {
+            const amount = parseInt(item.effect.split('_')[2]);
+            setTemp(prev => Math.max(20, prev - amount));
+        }
+
     };
 
+    // --- RENDU PRINCIPAL ---
     if (!session) return <LoginScreen onLogin={initGame} />;
 
     return (
         <div className="w-full h-screen bg-black overflow-hidden relative font-sans selection:bg-indigo-500/30">
-            <div className="absolute inset-0 bg-[#0f172a] bg-[radial-gradient(circle_at_20%_30%,_#1e293b_0%,_#0f172a_100%)]">
-                {/* Optionnel : ajout d'un léger effet de grain/bruit pour le réalisme */}
-                <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
-                    style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }} />
-            </div>
+            {/* Si GAME OVER, on affiche l'écran rouge par dessus tout */}
+            {isGameOver && <GameOver session={session} onReset={handleFullReset} />}
+
+            {/* FOND D'ÉCRAN OS (Caché si Game Over pour éviter superposition bizarre) */}
+            {!isGameOver && (
+                <div className="absolute inset-0 bg-[#0f172a] bg-[radial-gradient(circle_at_20%_30%,_#1e293b_0%,_#0f172a_100%)]">
+                    <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+                         style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }} />
+                </div>
+            )}
             
-            {windows.map(w => w.isOpen && (
+            {/* FENÊTRES DE L'OS (Seulement si pas Game Over) */}
+            {!isGameOver && windows.map(w => w.isOpen && (
                 <WindowFrame key={w.id} id={w.id} title={w.title} icon={w.icon} isActive={activeWin === w.id} onFocus={setActiveWin} onClose={(id) => setWindows(p => p.map(wi => wi.id === id ? {...wi, isOpen:false} : wi))} initialX={100 + Math.random()*50} initialY={100 + Math.random()*50}>
                     {w.id === 'darkweb' && (
                         <DarkWeb 
@@ -225,7 +277,10 @@ export default function CyberOS() {
                 </WindowFrame>
             ))}
 
-            <TaskBar windows={windows} toggleWindow={toggleWindow} session={session} trace={trace} temp={temp} />
+            {/* BARRE DES TÂCHES (Seulement si pas Game Over) */}
+            {!isGameOver && (
+                <TaskBar windows={windows} toggleWindow={toggleWindow} session={session} trace={trace} temp={temp} />
+            )}
         </div>
     );
 }
