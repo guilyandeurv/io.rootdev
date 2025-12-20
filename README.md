@@ -1,14 +1,13 @@
 # ⚡ [io.rootdev.fr] - OS Simulation & Hacking Game
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-0.6.0--Alpha-blueviolet?style=for-the-badge" alt="Version">
-  <img src="https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/Version-0.7.1--Alpha-blueviolet?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/Status-In--Development-orange?style=for-the-badge" alt="Status">
 </p>
 
 ---
 
-## 🖥️ À propos du Projet
+## 🖥️ À propos du projet
 **io.rootdev.fr** est un simulateur de système d'exploitation de hacking immersif développé en **React**. Plongez dans un environnement clandestin où vous devez gérer votre matériel, échapper à la traque des autorités et pirater des serveurs de plus en plus sécurisés pour devenir une légende du Dark Web.
 
 ---
@@ -20,7 +19,7 @@ Une interface utilisateur fluide inspirée des systèmes Linux modernes avec des
 
 ![Screenshot](public/os.png)
 
-### 🕵️ **Système de Traque (Trace System)**
+### 🕵️ **Système de traque (Trace System)**
 Chaque action laisse une empreinte numérique.
 - **Le Danger :** Si votre niveau de traque atteint 100%, le FBI effectue un raid sur votre système.
 - **La Conséquence :** Perte de fonds et de réputation. Utilisez des `Log Wipers` pour rester sous le radar.
@@ -39,7 +38,7 @@ Tous les 5 niveaux, affrontez des cibles légendaires comme le **NSA Mainframe**
 
 ---
 
-## 🛠️ Stack Technique
+## 🛠️ Stack technique
 
 * **Framework :** [React 18](https://reactjs.org/)
 * **Outil de Build :** [Vite](https://vitejs.dev/)
@@ -70,4 +69,8 @@ Pour lancer le terminal de commande sur votre propre machine :
     ```
 
 Accédez ensuite à http://localhost:5173
+
+## Documentation
+
+
    
