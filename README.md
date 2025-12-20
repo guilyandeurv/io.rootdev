@@ -11,8 +11,6 @@
 ## 🖥️ À propos du Projet
 **io.rootdev.fr** est un simulateur de système d'exploitation de hacking immersif développé en **React**. Plongez dans un environnement clandestin où vous devez gérer votre matériel, échapper à la traque des autorités et pirater des serveurs de plus en plus sécurisés pour devenir une légende du Dark Web.
 
-> **Note :** Ce projet est un jeu de simulation à but éducatif et ludique. Aucun véritable piratage n'est effectué.
-
 ---
 
 ## 🎮 Caractéristiques principales
@@ -53,8 +51,8 @@ Pour lancer le terminal de commande sur votre propre machine :
 
 1. **Cloner le projet**
    ```bash
-   git clone [https://github.com/ton-pseudo/cyberos.git](https://github.com/ton-pseudo/cyberos.git)
-   cd cyberos
+   git clone https://github.com/guilyandeurv/io.rootdev.git
+   cd io.rootdev
    ```
 
 2. **Installer les dépendances**
