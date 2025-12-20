@@ -168,4 +168,4 @@ export const generateMissionList = (count = 6, playerLvl = 1) => {
 };
 
 export const GAME_VERSION = "v0.6.0 (Alpha)";
-export const GITHUB_URL = "https://github.com/ton-pseudo/cyberos"; // Remplace par ton lien réel
+export const GITHUB_URL = "https://github.com/guilyandeurv/io.rootdev";

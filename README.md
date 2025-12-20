@@ -20,6 +20,8 @@
 ### 💻 **OS Moderne & Glassmorphism**
 Une interface utilisateur fluide inspirée des systèmes Linux modernes avec des effets de transparence, des fenêtres déplaçables et une navigation par dock.
 
+[Screenshot](public/os.png)
+
 ### 🕵️ **Système de Traque (Trace System)**
 Chaque action laisse une empreinte numérique.
 - **Le Danger :** Si votre niveau de traque atteint 100%, le FBI effectue un raid sur votre système.
@@ -31,6 +33,8 @@ Optimisez votre machine pour relever des défis plus complexes :
 * **RAM :** Augmente votre fenêtre de temps lors des phases d'injection.
 * **GPU :** Mine des cryptomonnaies pour générer des revenus passifs.
 * **Cooling :** Évitez la surchauffe qui ralentit votre vitesse de frappe !
+
+[Screenshot](public/market.png)
 
 ### 💀 **Missions Boss & Lore**
 Tous les 5 niveaux, affrontez des cibles légendaires comme le **NSA Mainframe** ou **Arasaka Corp** pour des récompenses massives.
