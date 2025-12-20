@@ -65,7 +65,7 @@ const LoginScreen = ({ onLogin }) => {
                     </div>
 
                     <h1 className="text-2xl font-black text-center text-white mb-1 uppercase tracking-tighter italic">
-                        CyberOS <span className="text-emerald-500">Nœud_v6</span>
+                        ROOTAR.IO <span className="text-emerald-500">Nœud_v6</span>
                     </h1>
                     <p className="text-center text-slate-500 text-[10px] uppercase tracking-[0.4em] mb-10 font-bold">
                         Accès Réservé au Personnel Autorisé

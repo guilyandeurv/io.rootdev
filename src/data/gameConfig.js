@@ -95,5 +95,5 @@ export const generateNetworkMap = (playerLvl = 1) => {
     return nodes;
 };
 
-export const GAME_VERSION = "v0.7.0 (Network Nodes Update)";
+export const GAME_VERSION = "v0.7.0";
 export const GITHUB_URL = "https://github.com/guilyandeurv/io.rootdev";
