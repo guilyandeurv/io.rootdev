@@ -36,3 +36,12 @@
   0% { width: 0% }
   100% { width: 100% }
 }
+
+@keyframes pulse-fast {
+  0%, 100% { border-color: transparent; }
+  50% { border-color: #10b981; } /* emerald-500 */
+}
+
+.animate-pulse-fast {
+  animation: pulse-fast 0.4s step-end infinite;
+}
